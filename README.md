@@ -74,7 +74,9 @@ Without the file, use the product code: `msiexec /x {9F08240F-8072-45E7-82FE-259
 
 ### What has been tested
 
-The program runs on one laptop with Windows 11. The installation, Windows 10 and the classroom computers have not been tried yet.
+On 28 December 2026 this MSI file was installed on two clean machines at GitHub, with Windows Server 2022 and Windows Server 2025. On both, the silent installation, the icons, the self-check, the start from the desktop icon and the removal worked. The [install test](https://github.com/eamcmx/screen-pen/actions/workflows/install-test.yml) runs again for each new release.
+
+The program itself is in use on one laptop with Windows 11. Windows 10 and the classroom computers have not been tried yet, so please install it on one classroom computer first.
 
 ## For teachers
 

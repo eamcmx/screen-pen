@@ -5,6 +5,7 @@
 <h2>The package</h2>
 <table>
 <tr><td>File</td><td>ScreenPen-@V@-x64.msi, @MB@ MB. About @APP@ MB on the disk after installation</td></tr>
+<tr><td>Download</td><td><code>https://github.com/eamcmx/screen-pen/releases</code></td></tr>
 <tr><td>SHA-256</td><td><code>@SHA@</code></td></tr>
 <tr><td>Needs</td><td>64-bit Windows 10 or 11. Python or other software is not needed</td></tr>
 <tr><td>Installs to</td><td><code>C:\Program Files\Screen Pen</code>, with an icon on the desktop and in the Start menu for all users</td></tr>
@@ -18,7 +19,8 @@
 <pre>msiexec /i ScreenPen-@V@-x64.msi /qn</pre>
 <p>Without the desktop icon, add <code>DESKTOPICON=0</code>. The MSI can also be rolled out with Group Policy, Intune or Configuration Manager.</p>
 <p>To check a computer, run this while a user is signed in. The program opens for a second and writes a picture, a PDF and <code>check.txt</code>. The text must begin with OK:</p>
-<pre>"C:\Program Files\Screen Pen\Screen Pen.exe" --check "%TEMP%\pencheck"</pre>
+<pre>start /wait "" "C:\Program Files\Screen Pen\Screen Pen.exe" --check "%TEMP%\pencheck"
+type "%TEMP%\pencheck\check.txt"</pre>
 <p>To remove it:</p>
 <pre>msiexec /x ScreenPen-@V@-x64.msi /qn</pre>
 <h2>What teachers need to know</h2>
@@ -28,6 +30,6 @@
 <li><b>Page</b> opens the squared page. <b>Picture</b> saves the screen with the ink. <b>Close</b> ends the program.</li>
 </ul>
 <h2>Please try it on one computer first</h2>
-<p>So far it has run on one laptop with Windows 11. The installation for all users, Windows 10 and the classroom computers have not been tried.</p>
+<p>Installation, self-check and removal worked on two clean machines, with Windows Server 2022 and 2025 (28 December 2026). The program is in use on one laptop with Windows 11. Windows 10 and the classroom computers have not been tried.</p>
 <p>Licences of the parts inside (Python, NumPy, OpenCV, Pillow) are in the folder <code>licences</code> of the program.</p>
 </body></html>
