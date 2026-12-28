@@ -13,7 +13,7 @@ Write over any program on a Windows computer (PowerPoint, a browser, MATLAB) wit
 | Needs | 64-bit Windows 10 or 11. Python or other software is not needed |
 | Installs to | `C:\Program Files\Screen Pen` (about 165 MB), with an icon on the desktop and in the Start menu for all users |
 | Starts | By itself, for every user who signs in: a small bar at the right edge of the screen, on **Use**, so the mouse and the programs work as usual. From version 1.1.0 |
-| Rights | Administrator rights for the installation only. Teachers start it with their normal account |
+| Rights | Administrator rights for the installation only. It runs with the teacher's normal account |
 | Network | It uses no network, account or server, and it does not update itself |
 | Saves to | Pictures: the user's Pictures folder. PDF: `Documents\Whiteboard` |
 | SHA-256 | `6dab519c9e4e058d564166312b0de7f1bda13d2da19cff81a42d101784a43091` |
