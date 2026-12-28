@@ -10,6 +10,7 @@
     <Property Id="ARPPRODUCTICON" Value="pen.ico" />
     <Property Id="ARPNOMODIFY" Value="1" />
     <Property Id="DESKTOPICON" Value="1" />
+    <Property Id="AUTOSTART" Value="1" />
     <Directory Id="TARGETDIR" Name="SourceDir">
       <Directory Id="ProgramFiles64Folder"><Directory Id="INSTALLDIR" Name="Screen Pen" /></Directory>
       <Directory Id="ProgramMenuFolder" />
@@ -25,7 +26,11 @@
         <RegistryValue Root="HKLM" Key="Software\Screen Pen" Name="Desktop" Type="integer" Value="1" KeyPath="yes" />
         <Shortcut Id="DeskLink" Directory="DesktopFolder" Name="Screen Pen" Description="Write over any program" Target="[INSTALLDIR]Screen Pen.exe" WorkingDirectory="INSTALLDIR" Icon="pen.ico" />
       </Component>
+      <Component Id="AutoStart" Guid="5B0A3E0C-0E55-4C3B-8E0B-6B0F6C1D2A13" Win64="yes">
+        <Condition>AUTOSTART = 1</Condition>
+        <RegistryValue Root="HKLM" Key="Software\Microsoft\Windows\CurrentVersion\Run" Name="Screen Pen" Type="string" Value="&quot;[INSTALLDIR]Screen Pen.exe&quot; --start" KeyPath="yes" />
+      </Component>
     </DirectoryRef>
-    <Feature Id="Main" Title="Screen Pen" Level="1"><ComponentGroupRef Id="Files" /><ComponentRef Id="StartIcon" /><ComponentRef Id="DeskIcon" /></Feature>
+    <Feature Id="Main" Title="Screen Pen" Level="1"><ComponentGroupRef Id="Files" /><ComponentRef Id="StartIcon" /><ComponentRef Id="DeskIcon" /><ComponentRef Id="AutoStart" /></Feature>
   </Product>
 </Wix>

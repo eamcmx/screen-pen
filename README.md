@@ -4,7 +4,7 @@ Write over any program on a Windows computer (PowerPoint, a browser, MATLAB) wit
 
 ![Screen Pen over a slide: red, blue and green ink, and the bar with the buttons at the right edge](docs/screen-pen.png)
 
-**Download:** [ScreenPen-1.0.0-x64.msi](https://github.com/eamcmx/screen-pen/releases/download/v1.0.0/ScreenPen-1.0.0-x64.msi) (47.5 MB). All versions are on the [Releases page](https://github.com/eamcmx/screen-pen/releases).
+**Download:** [ScreenPen-1.1.0-x64.msi](https://github.com/eamcmx/screen-pen/releases/download/v1.1.0/ScreenPen-1.1.0-x64.msi) (47.5 MB). All versions are on the [Releases page](https://github.com/eamcmx/screen-pen/releases).
 
 ## For IT: install it on the classroom computers
 
@@ -12,11 +12,12 @@ Write over any program on a Windows computer (PowerPoint, a browser, MATLAB) wit
 |---|---|
 | Needs | 64-bit Windows 10 or 11. Python or other software is not needed |
 | Installs to | `C:\Program Files\Screen Pen` (about 165 MB), with an icon on the desktop and in the Start menu for all users |
+| Starts | By itself, for every user who signs in: a small bar at the right edge of the screen, on **Use**, so the mouse and the programs work as usual. From version 1.1.0 |
 | Rights | Administrator rights for the installation only. Teachers start it with their normal account |
 | Network | It uses no network, account or server, and it does not update itself |
 | Saves to | Pictures: the user's Pictures folder. PDF: `Documents\Whiteboard` |
-| SHA-256 | `2974a126cd895eb13b577a33bc48c56f7921392b186f242f18b885eab0dc0a9a` |
-| Product code | `{9F08240F-8072-45E7-82FE-259DAF65104E}` |
+| SHA-256 | `6dab519c9e4e058d564166312b0de7f1bda13d2da19cff81a42d101784a43091` |
+| Product code | `{5D3E9C66-EDE8-4362-9166-772F17ABAB62}` |
 | Signature | None, see [If Windows blocks it](#if-windows-blocks-it) |
 
 ### One computer
@@ -26,14 +27,12 @@ Write over any program on a Windows computer (PowerPoint, a browser, MATLAB) wit
 3. Install it. The command shows no window and asks nothing:
 
    ```bat
-   msiexec /i ScreenPen-1.0.0-x64.msi /qn
+   msiexec /i ScreenPen-1.1.0-x64.msi /qn
    ```
 
-   Without the icon on the desktop:
+   Screen Pen starts by itself from the next sign-in on. Sign out and in again to see its bar.
 
-   ```bat
-   msiexec /i ScreenPen-1.0.0-x64.msi /qn DESKTOPICON=0
-   ```
+   Two settings can go at the end of the command: `AUTOSTART=0` if it must not start by itself, and `DESKTOPICON=0` for no icon on the desktop. Keep the icon: it brings the bar back after a teacher closed it.
 
 4. Check it while a user is signed in. The program opens for a second and writes a picture, a PDF and `check.txt`:
 
@@ -54,12 +53,14 @@ It is a normal MSI package for the whole computer, so the usual tools can roll i
 - **Intune:** add it as a line-of-business app and assign it to the group of classroom computers.
 - **Configuration Manager:** create an application from the MSI file. The install command and the detection rule come from the file.
 
+Install it only on the teachers' computers, because it starts for everybody who signs in there. The start is the value `Screen Pen` under `HKLM\Software\Microsoft\Windows\CurrentVersion\Run`. A user can switch it off in Task Manager, under Startup apps.
+
 ### If Windows blocks it
 
 The file has no digital signature. SmartScreen, the antivirus or a list of allowed programs may stop it. Compare the checksum with the table above, then allow the file, or sign it with TSI's own certificate:
 
 ```bat
-certutil -hashfile ScreenPen-1.0.0-x64.msi SHA256
+certutil -hashfile ScreenPen-1.1.0-x64.msi SHA256
 ```
 
 ### Update and remove
@@ -67,24 +68,30 @@ certutil -hashfile ScreenPen-1.0.0-x64.msi SHA256
 A higher version replaces the installed one. To remove Screen Pen:
 
 ```bat
-msiexec /x ScreenPen-1.0.0-x64.msi /qn
+msiexec /x ScreenPen-1.1.0-x64.msi /qn
 ```
 
-Without the file, use the product code: `msiexec /x {9F08240F-8072-45E7-82FE-259DAF65104E} /qn`. Pictures and PDF files of the teachers stay.
+Without the file, use the product code: `msiexec /x {5D3E9C66-EDE8-4362-9166-772F17ABAB62} /qn`. Pictures and PDF files of the teachers stay.
 
 ### What has been tested
 
-On 28 December 2026 this MSI file was installed on two clean machines at GitHub, with Windows Server 2022 and Windows Server 2025. On both, the silent installation, the icons, the self-check, the start from the desktop icon and the removal worked. The [install test](https://github.com/eamcmx/screen-pen/actions/workflows/install-test.yml) runs again for each new release.
+On 28 December 2026 version 1.0.0 was installed on two clean machines at GitHub, with Windows Server 2022 and Windows Server 2025. On both, the silent installation, the icons, the self-check, the start from the desktop icon and the removal worked. The [install test](https://github.com/eamcmx/screen-pen/actions/workflows/install-test.yml) runs again for each new release.
+
+Version 1.1.0 adds the automatic start. On a laptop with Windows 11, on a hidden desktop, it starts small and on Use, takes no clicks from the programs below, needs about 60 MB of memory and no processor time while it waits, and moves to a second screen that is switched on later.
 
 The program itself is in use on one laptop with Windows 11. Windows 10 and the classroom computers have not been tried yet, and the tests above ran with an administrator account. So please install it on one classroom computer first, and start it there with a teacher's account.
 
 ## For teachers
 
-Double-click **Screen Pen**. A bar appears at the right edge of the screen. With more than one screen it opens on the last one that is not the main screen, usually the projector.
+Screen Pen starts with the computer. A small bar with three dots, **Use** and **Picture** waits at the right edge of the screen, and the computer works as usual. Tap the dots to open the whole bar, then tap **Use**: it says **Write**, and you can write.
+
+With more than one screen the bar is on the last one that is not the main screen, usually the projector. It goes there also when the projector is switched on later.
+
+No bar? Double-click **Screen Pen** on the desktop. That brings the bar back, open and on **Write**.
 
 | Button | What it does |
 |---|---|
-| **Write** / **Use** | It starts on **Write**: the pen or the mouse draws, and clicks do not reach the program below. Tap it once and it says **Use**: the ink stays, and the computer works as usual |
+| **Write** / **Use** | The button shows what the pen does now. **Write**: the pen or the mouse draws, and clicks do not reach the program below. **Use**: the ink stays, and the computer works as usual. A tap changes it |
 | Colours and lines | Five colours and four line widths |
 | **Eraser** | Removes each stroke you touch |
 | **Undo** | Takes back the last step, also Eraser and Clear |
@@ -94,7 +101,7 @@ Double-click **Screen Pen**. A bar appears at the right edge of the screen. With
 | **Save PDF** | On the squared page: saves it in `Documents\Whiteboard`, with squares of 5 mm |
 | **Picture** | Saves the screen with your writing, without the bar, in your **Pictures** folder |
 | **Screen** | Moves the pen to the next screen |
-| **Close** | Ends the program. A squared page that is not saved yet is saved first |
+| **Close** | Ends the program. A squared page that is not saved yet is saved first. The bar comes back at the next sign-in, or with the icon on the desktop |
 
 Drag the bar at the three dots to move it. A tap on the dots makes it small.
 
@@ -107,7 +114,7 @@ pip install numpy pillow opencv-python-headless
 python screen_pen.py
 ```
 
-`python tests/test_screen_pen.py` tests it on a hidden desktop (it also needs `pymupdf`). `python installer/build.py` makes the MSI and the sheet for IT. It needs `pyinstaller`, `playwright`, `pymupdf` and WiX 3; the folder of WiX is set at the top of the file. Raise the version in `build.py` and `version.txt` together.
+`python tests/test_screen_pen.py` and `python tests/test_start.py` test it on a hidden desktop (the first also needs `pymupdf`). `python installer/build.py` makes the MSI and the sheet for IT. It needs `pyinstaller`, `playwright`, `pymupdf` and WiX 3; the folder of WiX is set at the top of the file. Raise the version in `build.py` and `version.txt` together.
 
 ## Licences
 

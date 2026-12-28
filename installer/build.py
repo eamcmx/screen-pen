@@ -1,7 +1,7 @@
 """python installer/build.py : the pen as a program of its own (PyInstaller) and as an MSI for all users (WiX 3, the copy that Tauri keeps).
 Result: installer/out/ScreenPen-VERSION-x64.msi. Working files go to installer/work. Raise VERSION and version.txt together: IT's computers take only a higher version."""
 import glob, os, re, shutil, subprocess, sys, sysconfig
-VERSION = '1.0.0'; MAKER = 'E. A. Merchan-Cruz'
+VERSION = '1.1.0'; MAKER = 'E. A. Merchan-Cruz'
 H = os.path.dirname(os.path.abspath(__file__)); P = os.path.dirname(H); WK = os.path.join(H, 'work'); OUT = os.path.join(H, 'out'); WIX = os.path.expandvars(r'%LOCALAPPDATA%\tauri\WixTools314'); APP = os.path.join(WK, 'dist', 'Screen Pen')
 def run(*a):
     r = subprocess.run([str(x) for x in a], capture_output=True, text=True, cwd=WK, errors='replace'); (print(r.stdout[-2500:], r.stderr[-2500:]), sys.exit('failed: ' + os.path.basename(str(a[0])))) if r.returncode else None; return r

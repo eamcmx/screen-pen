@@ -1,5 +1,6 @@
 """Screen pen: write over any program (Octave, RoboDK, PowerPoint) with the S Pen of the tab, a finger or the mouse.
-python screen_pen.py [screen number]      without a number: the last screen that is not the main one
+python screen_pen.py [screen number]      without a number: the last screen that is not the main one, also when that screen is switched on later
+python screen_pen.py --start              as Windows starts it when a teacher signs in: a small bar, and Use, so nothing is in the way
 Write = the pen writes and the programs below get no clicks.   Use = the ink stays and the programs work as usual.
 Page = a squared page that starts in the top left corner and has no end to the right and down: the pen writes, a finger moves the page (mouse: wheel or right button), - and + zoom, Save PDF writes it to Documents\\Whiteboard.
 Picture = the screen as it is now, with the ink and without the bar, as a PNG in the Pictures folder.
@@ -27,6 +28,7 @@ def sig(f, r, *a): f.restype = r; f.argtypes = a
 sig(u.DefWindowProcW, LR, W.HWND, W.UINT, W.WPARAM, W.LPARAM); sig(u.CreateWindowExW, W.HWND, W.DWORD, W.LPCWSTR, W.LPCWSTR, W.DWORD, C.c_int, C.c_int, C.c_int, C.c_int, W.HWND, W.HANDLE, W.HANDLE, C.c_void_p); sig(u.UpdateLayeredWindowIndirect, W.BOOL, W.HWND, C.POINTER(ULW)); sig(u.GetWindowLongPtrW, LR, W.HWND, C.c_int); sig(u.SetWindowLongPtrW, LR, W.HWND, C.c_int, LR); sig(u.SetWindowPos, W.BOOL, W.HWND, W.HWND, C.c_int, C.c_int, C.c_int, C.c_int, W.UINT)
 sig(u.LoadCursorW, W.HANDLE, W.HANDLE, C.c_void_p); sig(u.SetCapture, W.HWND, W.HWND); sig(u.ShowWindow, W.BOOL, W.HWND, C.c_int); sig(u.GetPointerType, W.BOOL, C.c_uint32, C.POINTER(W.DWORD)); sig(u.GetPointerInfo, W.BOOL, C.c_uint32, C.POINTER(PINFO)); sig(u.GetPointerPenInfo, W.BOOL, C.c_uint32, C.POINTER(PEN)); sig(u.ClientToScreen, W.BOOL, W.HWND, C.POINTER(W.POINT)); sig(k.GetModuleHandleW, W.HANDLE, W.LPCWSTR); sig(u.SetTimer, C.c_size_t, W.HWND, C.c_size_t, W.UINT, C.c_void_p); sig(u.KillTimer, W.BOOL, W.HWND, C.c_size_t); sig(k.CreateMutexW, W.HANDLE, C.c_void_p, W.BOOL, W.LPCWSTR)
 sig(g.CreateCompatibleDC, W.HDC, W.HDC); sig(g.CreateDIBSection, W.HBITMAP, W.HDC, C.c_void_p, W.UINT, C.POINTER(C.c_void_p), W.HANDLE, W.DWORD); sig(g.SelectObject, W.HANDLE, W.HDC, W.HANDLE); sig(g.DeleteObject, W.BOOL, W.HANDLE); sig(g.DeleteDC, W.BOOL, W.HDC)
+sig(u.FindWindowW, W.HWND, W.LPCWSTR, W.LPCWSTR); sig(u.PostMessageW, W.BOOL, W.HWND, W.UINT, W.WPARAM, W.LPARAM); WAKE = u.RegisterWindowMessageW('KDScreenPen open')
 MON = C.WINFUNCTYPE(W.BOOL, W.HANDLE, W.HDC, C.POINTER(W.RECT), W.LPARAM); sig(u.EnumDisplayMonitors, W.BOOL, W.HDC, C.c_void_p, MON, W.LPARAM)
 def screens():
     L = []; f = MON(lambda h, d, r, _: L.append((r[0].left, r[0].top, r[0].right - r[0].left, r[0].bottom - r[0].top)) or True); u.EnumDisplayMonitors(None, None, f, 0); return sorted(L, key=lambda r: (r[:2] != (0, 0), r[0], r[1]))   # the main screen starts at 0, 0
@@ -55,15 +57,16 @@ def grab(x, y, w, h):
     return ImageGrab.grab((x, y, x + w, y + h), include_layered_windows=True, all_screens=True)
 class App:
     clock = staticmethod(time.monotonic); folder = None; album = None; small = False; grab = staticmethod(grab)
-    def __init__(s, no=None):
+    def __init__(s, no=None, quiet=False):
         s.wc = WC(0, PROC(s.proc), 0, 0, k.GetModuleHandleW(None), None, u.LoadCursorW(None, 32515), None, None, 'KDScreenPen'); assert u.RegisterClassW(C.byref(s.wc)), C.get_last_error()
-        L = screens(); s.no = min(no if no is not None else len(L) - 1, len(L) - 1); s.write = True; s.page = 0; s.ink = {0: [], 1: []}; s.past = {0: [], 1: []}; s.col = 1; s.wid = 1; s.rub = False; s.cur = None; s.pen = False; s.drag = None; s.sheet = s.bar = s.note = None
+        L = screens(); s.no = min(no if no is not None else len(L) - 1, len(L) - 1); s.auto = no is None; s.write = not quiet; s.small = quiet; s.page = 0; s.ink = {0: [], 1: []}; s.past = {0: [], 1: []}; s.col = 1; s.wid = 1; s.rub = False; s.cur = None; s.pen = False; s.drag = None; s.sheet = s.bar = s.note = None
         s.ox = s.oy = 0.; s.z = 1.; s.back = s.gone = None; s.pan = None; s.pen_at = -9.; s.dirty = False; s.leaving = False   # the view of the page: what its top left corner shows, and the zoom
-        x, y, w, h = L[s.no]; s.sheet = Layer('Screen pen: ink', x, y, w, h); s.scale(); s.bar = Layer('Screen pen: bar', x + w - s.bw - s.m, y + (h - s.bh) // 2, s.bw, s.bh); s.note = Layer('Screen pen: message', x, y, 10, 10); u.SetWindowLongPtrW(s.note.h, -20, u.GetWindowLongPtrW(s.note.h, -20) | 0x20); s.draw(); s.buttons(); u.ShowWindow(s.sheet.h, 4); u.ShowWindow(s.bar.h, 4); s.top()
+        x, y, w, h = L[s.no]; s.sheet = Layer('Screen pen: ink', x, y, w, h); s.scale(); s.bar = Layer('Screen pen: bar', x + w - s.bw - s.m, s.home(y, h), s.bw, s.bh); s.note = Layer('Screen pen: message', x, y, 10, 10); u.SetWindowLongPtrW(s.note.h, -20, u.GetWindowLongPtrW(s.note.h, -20) | 0x20); s.mode(s.write); s.buttons(); u.ShowWindow(s.sheet.h, 4); u.ShowWindow(s.bar.h, 4); s.top()
     rows = property(lambda s: SMALL if s.small else TOP + (PAGE if s.page else []) + END)
     bh = property(lambda s: s.rh * len(s.rows))
     Z = property(lambda s: s.z * s.f)   # points of the screen for one unit of the page
     def scale(s): s.f = max(.78, s.sheet.ht / 1080); s.bw = int(96 * s.f); s.rh = int(48 * s.f); s.m = int(10 * s.f)
+    def home(s, y, h): return y + (h - (s.rh * len(TOP + END) if s.small else s.bh)) // 2   # the small bar lies where the dots of the open one are, so it opens under the pen
     def top(s): [u.SetWindowPos(l.h, W.HWND(-1), 0, 0, 0, 0, 0x13) for l in (s.sheet, s.bar, s.note)]
     # the page: strokes in its own units, so the view can go anywhere
     def paint(s, x0, y0, x1, y1):
@@ -175,7 +178,7 @@ class App:
         elif b == 'Clear': (s.keep() if s.ink[s.page] else 0); s.gone = (s.past[1][-1], (s.ox, s.oy, s.z)) if s.page and s.ink[1] else s.gone; s.ink[s.page] = []; (s.see() if s.page else 0); s.draw()   # an empty page starts in the corner again; Undo brings ink and place back
         elif b == 'Blank page': s.page = 1 - s.page; (s.see() if s.page and not s.ink[1] else 0); s.mode(True)
         elif b == 'Picture': return s.shot()
-        elif b == 'Screen': s.to(s.no + 1)
+        elif b == 'Screen': s.auto = False; s.to(s.no + 1)
         elif b in ('-', '+'): s.zoom(1 if b == '+' else -1)
         elif b == 'See all': s.all()
         elif b == 'Save PDF': s.save() if s.ink[1] else s.say('The page is empty.')
@@ -191,7 +194,8 @@ class App:
     def to(s, no):
         L = screens(); s.no = no % len(L); x, y, w, h = L[s.no]; s.cur = s.pan = None
         if (w, h) != (s.sheet.w, s.sheet.ht): fx, fy = w / s.sheet.w, h / s.sheet.ht; [st.update(p=[(int(a * fx), int(b * fy), c) for a, b, c in st['p']]) for st in {id(q): q for l in s.past[0] + [s.ink[0]] for q in l}.values()]
-        s.sheet.place(x, y, w, h); s.scale(); s.bar.place(x + w - s.bw - s.m, y + (h - s.bh) // 2, s.bw, s.bh); s.draw(); s.buttons()
+        s.sheet.place(x, y, w, h); s.scale(); s.bar.place(x + w - s.bw - s.m, s.home(y, h), s.bw, s.bh); s.draw(); s.buttons()
+    def wake(s): s.small = False; s.mode(True); s.to(s.no); s.top()   # the icon was opened while the pen runs: the bar opens at its place
     # Windows' messages: pens and fingers come as pointers, the mouse as mouse
     def proc(s, h, m, w, l):
         try:
@@ -210,9 +214,10 @@ class App:
                 return 0
             if m == 0x113:
                 u.KillTimer(h, w); (u.PostQuitMessage(0) if w == 2 else u.ShowWindow(h, 0)); return 0
-            if m == 0x16 and w and s.dirty and s.ink[1]: s.save(); return 0   # Windows shuts down
+            if m == WAKE and s.bar and h == s.bar.h: s.wake(); return 0
+            if m == 0x16 and w: (s.save() if s.dirty and s.ink[1] else 0); u.PostQuitMessage(0); return 0   # Windows shuts down, or the installer needs the files
             if m == 0x21: return 3   # no window takes the keyboard from Octave
-            if m == 0x7E and s.bar: s.to(s.no); return 0   # a screen came or went
+            if m == 0x7E and s.bar: s.to(len(screens()) - 1 if s.auto else s.no); return 0   # a screen came or went
             if m == 0x10: s.leave(); return 0
         except Exception: import traceback; traceback.print_exc()
         return u.DefWindowProcW(h, m, w, l)
@@ -266,8 +271,12 @@ if __name__ == '__main__':
     except Exception: u.SetProcessDPIAware()
     if sys.argv[1:2] == ['--check']: sys.exit(check(sys.argv[2]))
     lock = k.CreateMutexW(None, False, 'KDScreenPen')
-    if C.get_last_error() == 183: tell('The screen pen is already open. Its bar is at the right edge of one of your screens.', 8000); sys.exit()
-    try: App(int(sys.argv[1]) - 1 if len(sys.argv) > 1 else None).run()
+    quiet = sys.argv[1:2] == ['--start']
+    if C.get_last_error() == 183:   # it runs already: its bar opens
+        h = u.FindWindowW('KDScreenPen', 'Screen pen: bar')
+        if not quiet and not (h and u.PostMessageW(h, WAKE, 0, 0)): tell('The screen pen is already open. Its bar is at the right edge of one of your screens.', 8000)
+        sys.exit()
+    try: App(int(sys.argv[1]) - 1 if len(sys.argv) > 1 and not quiet else None, quiet).run()
     except Exception as e:
         if sys.stderr is None: tell('The screen pen stopped: %r' % e)
         raise

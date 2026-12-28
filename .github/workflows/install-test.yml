@@ -5,7 +5,7 @@ on:
     inputs:
       tag:
         description: Release to test
-        default: v1.0.0
+        default: v1.1.0
         required: true
   release:
     types: [published]
@@ -63,6 +63,24 @@ jobs:
         run: |
           Invoke-Item "$env:PUBLIC\Desktop\Screen Pen.lnk"; Start-Sleep 8
           $p = @(Get-Process 'Screen Pen' -ErrorAction SilentlyContinue); if ($p.Count -ne 1) { throw "running copies: $($p.Count)" }; 'it runs'; $p[0].Kill(); $p[0].WaitForExit()
+      - name: The start at sign-in, with the command that Windows would run, then remove it while it runs
+        run: |
+          $key = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Run'; $c = (Get-ItemProperty $key).'Screen Pen'; "at sign-in: $c"
+          if ($c -ne "`"$env:ProgramFiles\Screen Pen\Screen Pen.exe`" --start") { throw 'the start entry is wrong' }
+          $r = Invoke-CimMethod Win32_Process -MethodName Create -Arguments @{ CommandLine = $c }; if ($r.ReturnValue) { throw "it did not start: $($r.ReturnValue)" }; Start-Sleep 8
+          $p = @(Get-Process 'Screen Pen' -ErrorAction SilentlyContinue); if ($p.Count -ne 1) { throw "running copies: $($p.Count)" }; 'it runs'
+          $q = Start-Process msiexec -ArgumentList "/x `"$env:MSI`" /qn /l*v remove.log" -Wait -PassThru; "msiexec ended with $($q.ExitCode)"; if ($q.ExitCode) { Get-Content remove.log -Tail 60; throw 'removal while it runs' }
+          if (Get-Process 'Screen Pen' -ErrorAction SilentlyContinue) { throw 'it still runs' }; if (Test-Path "$env:ProgramFiles\Screen Pen") { throw 'left behind' }; if ((Get-ItemProperty $key).'Screen Pen') { throw 'the start entry is left behind' }; 'removed while it was running'
+      - name: Update from version 1.0.0, and no start at sign-in with AUTOSTART=0
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          function msi($a) { $p = Start-Process msiexec -ArgumentList $a -Wait -PassThru; if ($p.ExitCode) { throw "msiexec $a ended with $($p.ExitCode)" } }
+          $key = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Run'; gh release download v1.0.0 --repo $env:GITHUB_REPOSITORY --pattern '*.msi' --dir old; $o = (Get-ChildItem old\*.msi).FullName
+          msi "/i `"$o`" /qn"; if ((Get-ItemProperty $key).'Screen Pen') { throw 'version 1.0.0 has no start entry' }
+          msi "/i `"$env:MSI`" /qn"; $a = @(Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*' | Where-Object DisplayName -eq 'Screen Pen'); if ($a.Count -ne 1) { throw "installed versions: $($a.Count)" }; "updated to $($a[0].DisplayVersion)"
+          if (-not (Get-ItemProperty $key).'Screen Pen') { throw 'no start entry after the update' }; msi "/x `"$env:MSI`" /qn"
+          msi "/i `"$env:MSI`" /qn AUTOSTART=0"; if ((Get-ItemProperty $key).'Screen Pen') { throw 'start entry in spite of AUTOSTART=0' }; 'AUTOSTART=0 works'
       - name: Remove it, then install without the desktop icon and remove again
         run: |
           function msi($a) { $p = Start-Process msiexec -ArgumentList $a -Wait -PassThru; if ($p.ExitCode) { throw "msiexec $a ended with $($p.ExitCode)" } }
@@ -77,3 +95,4 @@ jobs:
           path: |
             ${{ runner.temp }}/pencheck
             install.log
+            remove.log
