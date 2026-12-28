@@ -1,0 +1,73 @@
+# Installs the released MSI on clean Windows machines, checks it, removes it again.
+name: Install test
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release to test
+        default: v1.0.0
+        required: true
+  release:
+    types: [published]
+permissions:
+  contents: read
+jobs:
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download the installer from the release and compare its checksum with the README
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag || github.event.release.tag_name }}
+        run: |
+          gh release download $env:TAG --repo $env:GITHUB_REPOSITORY --pattern '*.msi' --dir msi
+          if ($LASTEXITCODE) { throw 'download failed' }
+          $m = @(Get-ChildItem msi\*.msi); if ($m.Count -ne 1) { throw "expected one MSI, found $($m.Count)" }
+          $h = (Get-FileHash $m[0].FullName -Algorithm SHA256).Hash.ToLower(); "$($m[0].Name) $h"
+          if (-not (Select-String -Path README.md -SimpleMatch $h -Quiet)) { throw 'this checksum is not in the README' }
+          "MSI=$($m[0].FullName)" >> $env:GITHUB_ENV
+      - name: Install silently, as in the README
+        run: |
+          (Get-CimInstance Win32_OperatingSystem).Caption
+          $p = Start-Process msiexec -ArgumentList "/i `"$env:MSI`" /qn /l*v install.log" -Wait -PassThru
+          if ($p.ExitCode) { Get-Content install.log -Tail 60; throw "msiexec ended with $($p.ExitCode)" }
+          $exe = "$env:ProgramFiles\Screen Pen\Screen Pen.exe"; $desk = "$env:PUBLIC\Desktop\Screen Pen.lnk"; $menu = "$env:ProgramData\Microsoft\Windows\Start Menu\Programs\Screen Pen.lnk"
+          foreach ($f in $exe, $desk, $menu) { if (-not (Test-Path $f)) { throw "missing: $f" }; "found: $f" }
+          $t = (New-Object -ComObject WScript.Shell).CreateShortcut($desk).TargetPath; "the desktop icon starts: $t"; if ($t -ne $exe) { throw 'the desktop icon points somewhere else' }
+          $a = @(Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*' | Where-Object DisplayName -eq 'Screen Pen'); if ($a.Count -ne 1) { throw 'not in the list of installed programs' }
+          "installed: $($a[0].DisplayName) $($a[0].DisplayVersion), product code $($a[0].PSChildName)"
+          'size on disk: {0:N0} MB' -f ((Get-ChildItem "$env:ProgramFiles\Screen Pen" -Recurse -File | Measure-Object Length -Sum).Sum / 1MB)
+      - name: Run the self-check
+        run: |
+          $d = "$env:RUNNER_TEMP\pencheck"; $p = Start-Process "$env:ProgramFiles\Screen Pen\Screen Pen.exe" -ArgumentList '--check', "`"$d`"" -PassThru
+          if (-not $p.WaitForExit(90000)) { $p.Kill(); throw 'the self-check did not end' }
+          $t = Get-Content "$d\check.txt" -Raw; $t; Get-ChildItem $d | Format-Table Name, Length
+          if (-not $t.StartsWith('OK')) { throw 'the self-check found a fault' }
+          if (@(Get-ChildItem $d\*.png).Count -ne 1 -or @(Get-ChildItem $d\*.pdf).Count -ne 1) { throw 'picture or PDF missing' }
+      - name: Start it like a teacher does, from the desktop icon
+        run: |
+          Invoke-Item "$env:PUBLIC\Desktop\Screen Pen.lnk"; Start-Sleep 8
+          $p = @(Get-Process 'Screen Pen' -ErrorAction SilentlyContinue); if ($p.Count -ne 1) { throw "running copies: $($p.Count)" }; 'it runs'; $p[0].Kill(); $p[0].WaitForExit()
+      - name: Remove it, then install without the desktop icon and remove again
+        run: |
+          function msi($a) { $p = Start-Process msiexec -ArgumentList $a -Wait -PassThru; if ($p.ExitCode) { throw "msiexec $a ended with $($p.ExitCode)" } }
+          $dir = "$env:ProgramFiles\Screen Pen"; $desk = "$env:PUBLIC\Desktop\Screen Pen.lnk"; $menu = "$env:ProgramData\Microsoft\Windows\Start Menu\Programs\Screen Pen.lnk"
+          msi "/x `"$env:MSI`" /qn"; foreach ($f in $dir, $desk, $menu) { if (Test-Path $f) { throw "left behind: $f" } }; 'removed, nothing left behind'
+          msi "/i `"$env:MSI`" /qn DESKTOPICON=0"; if (Test-Path $desk) { throw 'desktop icon in spite of DESKTOPICON=0' }; if (-not (Test-Path $menu)) { throw 'no Start menu icon' }; 'DESKTOPICON=0 works'
+          msi "/x `"$env:MSI`" /qn"; if (Test-Path $dir) { throw 'left behind' }; 'removed again'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: check-${{ matrix.os }}
+          path: |
+            ${{ runner.temp }}/pencheck
+            install.log

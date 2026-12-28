@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+# a copy of opencv-python-headless, only needed where Python has none
+lib/
+# made by installer/build.py; the finished files are on the Releases page
+installer/work/
+installer/out/

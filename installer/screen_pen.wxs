@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Screen Pen for all users of a computer. Built by build.py; "Files" is the list that heat.exe makes of the program folder -->
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Product Id="*" Name="Screen Pen" Language="1033" Codepage="1252" Version="$(var.Version)" Manufacturer="$(var.Maker)" UpgradeCode="8D0C1B1E-6B7E-4C0B-9A53-5F1E2C7A9D41">
+    <Package InstallerVersion="500" Compressed="yes" InstallScope="perMachine" Platform="x64" Description="Write over any program and save pictures and PDF pages" />
+    <MajorUpgrade DowngradeErrorMessage="A newer Screen Pen is already installed." />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+    <Condition Message="Screen Pen needs 64-bit Windows 10 or 11."><![CDATA[Installed OR (VersionNT64 AND VersionNT >= 603)]]></Condition>
+    <Icon Id="pen.ico" SourceFile="$(var.Icon)" />
+    <Property Id="ARPPRODUCTICON" Value="pen.ico" />
+    <Property Id="ARPNOMODIFY" Value="1" />
+    <Property Id="DESKTOPICON" Value="1" />
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="ProgramFiles64Folder"><Directory Id="INSTALLDIR" Name="Screen Pen" /></Directory>
+      <Directory Id="ProgramMenuFolder" />
+      <Directory Id="DesktopFolder" />
+    </Directory>
+    <DirectoryRef Id="INSTALLDIR">
+      <Component Id="StartIcon" Guid="5B0A3E0C-0E55-4C3B-8E0B-6B0F6C1D2A11" Win64="yes">
+        <RegistryValue Root="HKLM" Key="Software\Screen Pen" Name="Folder" Type="string" Value="[INSTALLDIR]" KeyPath="yes" />
+        <Shortcut Id="StartLink" Directory="ProgramMenuFolder" Name="Screen Pen" Description="Write over any program" Target="[INSTALLDIR]Screen Pen.exe" WorkingDirectory="INSTALLDIR" Icon="pen.ico" />
+      </Component>
+      <Component Id="DeskIcon" Guid="5B0A3E0C-0E55-4C3B-8E0B-6B0F6C1D2A12" Win64="yes">
+        <Condition>DESKTOPICON = 1</Condition>
+        <RegistryValue Root="HKLM" Key="Software\Screen Pen" Name="Desktop" Type="integer" Value="1" KeyPath="yes" />
+        <Shortcut Id="DeskLink" Directory="DesktopFolder" Name="Screen Pen" Description="Write over any program" Target="[INSTALLDIR]Screen Pen.exe" WorkingDirectory="INSTALLDIR" Icon="pen.ico" />
+      </Component>
+    </DirectoryRef>
+    <Feature Id="Main" Title="Screen Pen" Level="1"><ComponentGroupRef Id="Files" /><ComponentRef Id="StartIcon" /><ComponentRef Id="DeskIcon" /></Feature>
+  </Product>
+</Wix>
