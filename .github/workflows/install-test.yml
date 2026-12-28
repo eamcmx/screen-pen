@@ -53,6 +53,12 @@ jobs:
           $t = Get-Content "$d\check.txt" -Raw; $t; Get-ChildItem $d | Format-Table Name, Length
           if (-not $t.StartsWith('OK')) { throw 'the self-check found a fault' }
           if (@(Get-ChildItem $d\*.png).Count -ne 1 -or @(Get-ChildItem $d\*.pdf).Count -ne 1) { throw 'picture or PDF missing' }
+      - name: The check from the README, word for word, in a command prompt
+        shell: cmd
+        run: |
+          start /wait "" "C:\Program Files\Screen Pen\Screen Pen.exe" --check "%TEMP%\pencheck"
+          type "%TEMP%\pencheck\check.txt"
+          findstr /b OK "%TEMP%\pencheck\check.txt" >nul || exit /b 1
       - name: Start it like a teacher does, from the desktop icon
         run: |
           Invoke-Item "$env:PUBLIC\Desktop\Screen Pen.lnk"; Start-Sleep 8
