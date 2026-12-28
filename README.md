@@ -75,11 +75,11 @@ Without the file, use the product code: `msiexec /x {5D3E9C66-EDE8-4362-9166-772
 
 ### What has been tested
 
-On 28 December 2026 version 1.0.0 was installed on two clean machines at GitHub, with Windows Server 2022 and Windows Server 2025. On both, the silent installation, the icons, the self-check, the start from the desktop icon and the removal worked. The [install test](https://github.com/eamcmx/screen-pen/actions/workflows/install-test.yml) runs again for each new release.
+On 28 December 2026 version 1.1.0 was installed on two clean machines at GitHub, with Windows Server 2022 and Windows Server 2025. On both, these worked: the silent installation, the icons, the self-check, the start from the desktop icon, the start with the command that Windows runs at sign-in, the update from version 1.0.0, the installation without the automatic start (`AUTOSTART=0`), and the removal, also while the program was running. The [install test](https://github.com/eamcmx/screen-pen/actions/workflows/install-test.yml) runs again for each new release.
 
-Version 1.1.0 adds the automatic start. On a laptop with Windows 11, on a hidden desktop, it starts small and on Use, takes no clicks from the programs below, needs about 60 MB of memory and no processor time while it waits, and moves to a second screen that is switched on later.
+Version 1.1.0 adds the automatic start. In tests on a laptop with Windows 11, on a hidden desktop, it starts small and on Use, takes no clicks from the programs below, needs about 60 MB of memory and no processor time while it waits, and moves to a second screen that is switched on later.
 
-The program itself is in use on one laptop with Windows 11. Windows 10 and the classroom computers have not been tried yet, and the tests above ran with an administrator account. So please install it on one classroom computer first, and start it there with a teacher's account.
+The program itself is in use on one laptop with Windows 11. Windows 10, the classroom computers and a real sign-in after the installation have not been tried yet, and the tests above ran with an administrator account. So please install it on one classroom computer first, sign in there with a teacher's account, and check that the small bar appears by itself.
 
 ## For teachers
 
