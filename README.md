@@ -83,9 +83,11 @@ The program itself is in use on one laptop with Windows 11. Windows 10, the clas
 
 ## For teachers
 
-[![Play the video: Screen Pen, a short guide for teachers](docs/video.png)](https://github.com/eamcmx/screen-pen/blob/main/docs/screen-pen-for-teachers.mp4)
+**Video:** one class with Screen Pen, from the first slide to the end (3 min 29 s, in English, with sound).
 
-**Video:** [Screen Pen for teachers](https://github.com/eamcmx/screen-pen/blob/main/docs/screen-pen-for-teachers.mp4) (3 min 29 s, in English). It follows one class: slides, the squared page, Excel, saving and closing. The [English subtitles](docs/screen-pen-for-teachers.vtt) are a separate file.
+https://github.com/user-attachments/assets/b1b342b4-71d3-4ad1-9bf0-e4bd92306a70
+
+You can also [download the video](https://github.com/eamcmx/screen-pen/raw/main/docs/screen-pen-for-teachers.mp4) and its [English subtitles](docs/screen-pen-for-teachers.vtt).
 
 Screen Pen starts with the computer. A small bar with three dots, **Use** and **Picture** waits at the right edge of the screen, and the computer works as usual. Tap the dots to open the whole bar, then tap **Use**: it says **Write**, and you can write.
 
