@@ -83,7 +83,7 @@ The program itself is in use on one laptop with Windows 11. Windows 10, the clas
 
 ## For teachers
 
-**Video:** one class with Screen Pen, from the first slide to the end (3 min 29 s, in English, with sound).
+**Video:** one class with Screen Pen, from the first slide to the end (3 min 29 s, in English). The player starts without sound: click its loudspeaker.
 
 https://github.com/user-attachments/assets/b1b342b4-71d3-4ad1-9bf0-e4bd92306a70
 
